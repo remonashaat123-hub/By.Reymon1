@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>By.Reymon</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root{--bg:#17132b;--card:#231d40;--text:#f6f4ff;--muted:#b9b2d9;--accent:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Alexandria,Tahoma,sans-serif;line-height:1.8}
+.wrap{max-width:1000px;margin:auto;padding:32px 20px}
+.brand{font-weight:800;font-size:1.2rem}
+#role{color:var(--muted)}
+h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.35;margin:48px 0 16px;max-width:14em}
+#bio{color:var(--muted);max-width:36em}
+.btn{display:inline-block;background:var(--accent);color:#17132b;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:8px;margin-top:24px}
+h2{margin:56px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:24px}
+.work{background:none;border:0;color:inherit;font:inherit;text-align:right;}
+.work.has-video{cursor:pointer}
+.thumb{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:var(--card);border-radius:12px;overflow:hidden;color:var(--muted)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.has-video .thumb::after{content:"▶";position:absolute;bottom:12px;left:12px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#17132b;display:grid;place-items:center}
+.has-video:hover .thumb,.has-video:focus-visible .thumb{outline:3px solid var(--accent)}
+.work span.title{display:block;margin-top:8px;font-weight:600}
+.contact{display:flex;flex-wrap:wrap;gap:12px}
+.contact a{display:flex;align-items:center;gap:12px;max-width:100%;overflow-wrap:anywhere;color:var(--text);background:var(--card);border-radius:999px;padding:8px 20px 8px 8px;text-decoration:none}
+.contact i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;color:#fff}
+.fa-whatsapp{background:#25d366}
+.fa-instagram{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
+.fa-envelope{background:#ea4335}
+.fa-phone{background:#3b82f6}
+.fa-link{background:#6b5fb5}
+.btn i{margin-left:8px;font-size:1.3rem;vertical-align:middle}
+dialog{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:100%;max-height:100%;margin:0;padding:0;border:0;background:rgba(8,6,18,.96);color:#fff}
+dialog[open]{display:flex;flex-direction:column;animation:open .25s ease-out}
+@keyframes open{from{opacity:0;transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
+#close{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:1.3rem;cursor:pointer}
+#player{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+#player video{width:100%;height:100%;object-fit:contain}
+#player iframe{width:100%;max-width:1200px;aspect-ratio:16/9;max-height:100%;border:0}
+#player iframe.short{aspect-ratio:9/16;height:100%;width:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><div class="brand" id="name" dir="auto"></div><div id="role"></div></header>
+  <h1 id="headline"></h1>
+  <p id="bio"></p>
+  <a class="btn" id="wa" target="_blank" rel="noopener" hidden><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>كلمني على واتساب</a>
+  <h2>شغلي</h2>
+  <div class="grid" id="works"></div>
+  <section id="contactSection" hidden>
+    <h2>تواصل معايا</h2>
+    <div class="contact" id="contact"></div>
+  </section>
+</main>
+<dialog id="box" aria-label="فيديو التصميم">
+  <div class="bar"><strong id="videoTitle"></strong><button id="close" type="button" aria-label="إغلاق">✕</button></div>
+  <div id="player"></div>
+</dialog>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// بيجرب الاسم زي ما هو، وبعدين كل أشكال الامتداد (سمول وكابيتال)
+function variants(file, extensions) {
+  const base = String(file).replace(/\.(jpe?g|png|webp|mp4|mov)$/i, "");
+  const all = extensions.flatMap(e => [base + "." + e, base + "." + e.toUpperCase()]);
+  return [...new Set([String(file), ...all])];
+}
+
+if (typeof SITE === "undefined") {
+  $("headline").textContent = "فيه غلطة في ملف data.js، راجع الفواصل وعلامات التنصيص.";
+} else {
+  for (const key of ["name", "role", "headline", "bio"]) $(key).textContent = SITE[key] || "";
+
+  if (SITE.whatsapp) {
+    $("wa").href = "https://wa.me/" + String(SITE.whatsapp).replace(/\D/g, "");
+    $("wa").hidden = false;
+  }
+
+  for (const work of SITE.works || []) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "work";
+    const thumb = document.createElement("span");
+    thumb.className = "thumb";
+    thumb.textContent = "مستني الصورة: " + work.image;
+    const img = document.createElement("img");
+    img.alt = work.title;
+    img.loading = "lazy";
+    const images = variants(work.image, ["jpg", "jpeg", "png", "webp"]);
+    img.onerror = () => images.length ? img.src = images.shift() : img.remove();
+    img.src = images.shift();
+    thumb.append(img);
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = work.title;
+    card.append(thumb, title);
+    card.disabled = true;
+    findVideo(work.video).then(found => {
+      if (!found) return;
+      card.disabled = false;
+      card.classList.add("has-video");
+      card.onclick = () => play(found, work.title);
+    });
+    $("works").append(card);
+  }
+
+  const addLink = (text, url, icon) => {
+    const a = document.createElement("a");
+    const i = document.createElement("i");
+    const type = icon || (url.includes("instagram.com") ? "brands fa-instagram" : url.startsWith("mailto:") ? "solid fa-envelope" : "solid fa-link");
+    i.className = "fa-" + type;
+    i.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = text;
+    label.dir = "auto";
+    a.append(i, label);
+    a.href = url;
+    if (url.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+    $("contact").append(a);
+    $("contactSection").hidden = false;
+  };
+  for (const phone of SITE.phones || []) addLink(phone, "tel:" + phone, "solid fa-phone");
+  for (const link of SITE.links || []) addLink(link.title, link.url);
+}
+
+function youtubeId(url) {
+  const match = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  return match ? match[1] : null;
+}
+
+// بيرجع اسم الفيديو لو موجود فعلاً، أو null لو لسه ما اترفعش
+async function findVideo(src) {
+  if (!src) return null;
+  if (youtubeId(src)) return src;
+  for (const file of variants(src, ["mp4", "mov"])) {
+    try {
+      if ((await fetch(file, { method: "HEAD" })).ok) return file;
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+}
+
+function message(text) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  $("player").replaceChildren(p);
+}
+
+function play(src, title) {
+  const id = youtubeId(src);
+  $("videoTitle").textContent = title;
+  if (id) {
+    const frame = document.createElement("iframe");
+    frame.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1";
+    frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.title = title;
+    if (src.includes("/shorts/")) frame.className = "short";
+    $("player").replaceChildren(frame);
+  } else {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.onerror = () => message("الفيديو مش شغال على الجهاز ده، جرب ترفعه على يوتيوب.");
+    video.src = src;
+    $("player").replaceChildren(video);
+    video.play().catch(() => {});
+  }
+  $("box").showModal();
+}
+
+$("close").onclick = () => $("box").close();
+$("box").onclose = () => $("player").replaceChildren();
+</script>
+</body>
+</html>
